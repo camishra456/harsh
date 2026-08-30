@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Important Message for Nidhi 👀</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+/* ============================================================
+   GLOBAL RESET
+   ============================================================ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --bg: #06000f;
+  --bg2: #0d0020;
+  --pink: #ff2d78;
+  --pink2: #ff6eb4;
+  --purple: #7b2fff;
+  --purple2: #a855f7;
+  --gold: #ffd700;
+  --blue: #00d4ff;
+  --green: #00ff88;
+  --red: #ff3333;
+  --white: #fff;
+  --glass: rgba(255,255,255,0.06);
+  --glass-border: rgba(255,255,255,0.12);
+  --neon-pink: 0 0 8px #ff2d78, 0 0 20px #ff2d78, 0 0 40px #ff2d78;
+  --neon-gold: 0 0 8px #ffd700, 0 0 20px #ffd700;
+  --neon-blue: 0 0 8px #00d4ff, 0 0 20px #00d4ff;
+  --neon-green: 0 0 8px #00ff88, 0 0 20px #00ff88;
+  --neon-purple: 0 0 8px #7b2fff, 0 0 20px #7b2fff;
+}
+html, body {
+  width:100%; height:100%;
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Scanlines */
+body::after {
+  content:'';
+  position:fixed; inset:0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px);
+  pointer-events:none; z-index:9998;
+}
+
+/* ============================================================
+   CURSOR
+   ============================================================ */
+#cur { position:fixed; width:18px; height:18px; border:2px solid var(--pink); border-radius:50%; pointer-events:none; z-index:99999; transform:translate(-50%,-50%); transition:width .1s,height .1s; mix-blend-mode:difference; }
+#curDot { position:fixed; width:5px; height:5px; background:var(--gold); border-radius:50%; pointer-events:none; z-index:99999; transform:translate(-50%,-50%); }
+#cur.big { width:36px; height:36px; background:rgba(255,45,120,.12); }
+
+/* ============================================================
+   CANVAS
+   ============================================================ */
+#bgCanvas { position:fixed; inset:0; z-index:0; pointer-events:none; }
+#fwCanvas  { position:fixed; inset:0; z-index:5; pointer-events:none; }
+
+/* ============================================================
+   SOUND BTN
+   ============================================================ */
+#sndBtn {
+  position:fixed; top:16px; right:16px; z-index:9000;
+  background:var(--glass); border:1px solid var(--glass-border);
+  backdrop-filter:blur(10px); border-radius:40px;
+  padding:8px 16px; color:white; font-size:18px; cursor:pointer;
+  font-family:inherit; display:flex; align-items:center; gap:6px;
+  transition:all .25s;
+}
+#sndBtn:hover { background:rgba(255,45,120,.2); box-shadow:var(--neon-pink); }
+#sndBtn span { font-size:11px; font-weight:700; letter-spacing:1px; }
+
+/* ============================================================
+   SCENES SHELL
+   ============================================================ */
+#shell { position:fixed; inset:0; z-index:10; }
+.scene {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  opacity:0; visibility:hidden;
+  padding:20px; overflow-y:auto; overflow-x:hidden;
+  scroll-behavior:smooth;
+}
+.scene.on { opacity:1; visibility:visible; }
+
+/* ============================================================
+   SCENE 1 — BOOT TERMINAL
+   ============================================================ */
+#s1 { background: radial-gradient(ellipse at 50% 30%, #0d0020, #06000f 70%); }
+
+.terminal {
+  width:min(680px,95vw);
+  background:rgba(0,0,0,.88);
+  border:1px solid rgba(0,255,100,.25);
+  border-radius:14px;
+  padding:28px 28px 20px;
+  box-shadow: 0 0 40px rgba(0,255,100,.08), inset 0 0 40px rgba(0,0,0,.4);
+  position:relative; z-index:20;
+}
+.t-bar { display:flex; gap:7px; align-items:center; margin-bottom:18px; }
+.td { width:12px; height:12px; border-radius:50%; }
+.td.r{background:#ff5f56;} .td.y{background:#ffbd2e;} .td.g{background:#27c93f;}
+.t-title { margin-left:10px; font-size:11px; color:rgba(255,255,255,.4); letter-spacing:2px; }
+.tline {
+  font-family:'Courier New',monospace;
+  font-size:clamp(11px,1.8vw,14px);
+  line-height:2;
+  color:#00ff64;
+  opacity:0;
+}
+.tline.warn { color:#ffbd2e; }
+.tline.err  { color:#ff5f56; }
+.tline.cyan { color:#00d4ff; }
+.tline.big  { color:#ff2d78; font-size:clamp(14px,2.5vw,20px); font-weight:900; letter-spacing:1px; text-shadow:var(--neon-pink); }
+.tcursor { display:inline-block; width:9px; height:14px; background:#00ff64; vertical-align:middle; animation:blink 1s steps(1) infinite; }
+@keyframes blink { 50%{opacity:0} }
+
+.boot-next-btn {
+  margin-top:22px;
+  padding:14px 40px;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  border:none; border-radius:50px; color:white;
+  font-size:clamp(14px,2.5vw,18px); font-weight:800;
+  font-family:inherit; cursor:pointer; letter-spacing:2px;
+  box-shadow:var(--neon-pink); transition:transform .2s;
+  opacity:0; display:block; margin-inline:auto;
+}
+.boot-next-btn:hover { transform:scale(1.07); }
+.boot-next-btn:active { transform:scale(.96); }
+
+/* ============================================================
+   SHARED CARD
+   ============================================================ */
+.card {
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  backdrop-filter:blur(18px);
+  border-radius:22px;
+  padding:clamp(22px,4vw,42px);
+  position:relative; z-index:20;
+  width:min(700px,95vw);
+}
+.section-badge {
+  display:inline-block;
+  background:linear-gradient(135deg,var(--pink),var(--purple));
+  padding:4px 18px; border-radius:30px;
+  font-size:11px; font-weight:800; letter-spacing:3px;
+  text-transform:uppercase; margin-bottom:16px;
+}
+.scene-title {
+  font-size:clamp(24px,5vw,46px);
+  font-weight:900; line-height:1.2;
+  background:linear-gradient(135deg,var(--gold),var(--pink),var(--purple));
+  background-size:300%;
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:gShift 4s ease infinite;
+  margin-bottom:16px;
+}
+@keyframes gShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+.body-text {
+  font-size:clamp(13px,2.2vw,17px);
+  color:rgba(255,255,255,.8);
+  line-height:1.75;
+  margin-bottom:16px;
+  text-align:center;
+}
+
+/* big action buttons */
+.act-btn {
+  padding:14px 36px;
+  border:none; border-radius:50px;
+  font-size:clamp(14px,2.5vw,18px); font-weight:800;
+  font-family:inherit; cursor:pointer;
+  letter-spacing:1.5px; transition:transform .2s, box-shadow .2s;
+  display:inline-block;
+}
+.act-btn.pink {
+  background:linear-gradient(135deg,var(--pink),var(--purple));
+  color:white; box-shadow:var(--neon-pink);
+}
+.act-btn.pink:hover { transform:scale(1.07); box-shadow:0 0 30px #ff2d78; }
+.act-btn.pink:active { transform:scale(.95); }
+.act-btn.gold {
+  background:linear-gradient(135deg,var(--gold),#ff8c00);
+  color:#1a0030; box-shadow:var(--neon-gold);
+}
+.act-btn.gold:hover { transform:scale(1.07); box-shadow:0 0 30px #ffd700; }
+
+/* ============================================================
+   SCENE 2 — HEIGHT TROLL
+   ============================================================ */
+#s2 { background:radial-gradient(ellipse at 50% 50%,#0d0020,#06000f 80%); }
+
+.ruler-wrap {
+  position:relative; width:200px; height:200px; margin:20px auto;
+}
+.ruler-svg { width:100%; height:100%; }
+
+.measure-result {
+  font-size:clamp(14px,2.5vw,20px);
+  font-weight:700; text-align:center;
+  padding:14px 24px;
+  background:rgba(255,45,120,.08);
+  border:1px solid rgba(255,45,120,.3);
+  border-radius:12px;
+  color:var(--pink2);
+  min-height:60px;
+  display:flex; align-items:center; justify-content:center;
+  margin:16px 0;
+  text-shadow:var(--neon-pink);
+  transition:all .3s;
+}
+
+/* ============================================================
+   SCENE 3 — QUIZ
+   ============================================================ */
+#s3 { background:radial-gradient(ellipse at 50% 30%,#00021a,#06000f 80%); }
+
+.quiz-q {
+  font-size:clamp(16px,3vw,24px);
+  font-weight:700; color:var(--gold);
+  text-shadow:var(--neon-gold);
+  margin-bottom:20px; text-align:center;
+}
+.quiz-opts { display:flex; flex-direction:column; gap:12px; margin-bottom:16px; }
+.qopt {
+  padding:13px 24px;
+  background:var(--glass); border:1px solid var(--glass-border);
+  border-radius:12px; color:white;
+  font-size:clamp(13px,2vw,16px); font-weight:600;
+  cursor:pointer; font-family:inherit;
+  transition:all .25s; text-align:left;
+}
+.qopt:hover { background:rgba(123,47,255,.25); border-color:var(--purple); box-shadow:var(--neon-purple); transform:translateX(6px); }
+.quiz-result {
+  padding:14px 24px;
+  background:rgba(0,255,136,.08);
+  border:1px solid rgba(0,255,136,.3);
+  border-radius:12px; color:var(--green);
+  font-size:clamp(14px,2.5vw,18px); font-weight:700;
+  text-align:center; opacity:0;
+  text-shadow:var(--neon-green);
+  transition:opacity .4s;
+}
+.quiz-num {
+  font-size:11px; letter-spacing:3px; color:rgba(255,255,255,.4);
+  text-align:right; margin-bottom:8px; text-transform:uppercase;
+}
+
+/* ============================================================
+   SCENE 4 — CATCH THE BUTTON
+   ============================================================ */
+#s4 { background:radial-gradient(ellipse at 50% 50%,#1a0010,#06000f 80%); }
+
+#catchArena {
+  position:relative; width:min(520px,90vw); height:320px;
+  border:1px solid rgba(255,45,120,.2);
+  background:rgba(255,45,120,.03);
+  border-radius:20px; overflow:hidden;
+  margin:16px auto;
+}
+#yesBtn {
+  position:absolute;
+  padding:clamp(12px,2vw,16px) clamp(20px,3vw,32px);
+  background:linear-gradient(135deg,var(--pink),#ff8c00);
+  border:none; border-radius:50px; color:white;
+  font-size:clamp(16px,3vw,22px); font-weight:900;
+  cursor:pointer; font-family:inherit;
+  box-shadow:var(--neon-pink);
+  transition:background .3s, box-shadow .3s;
+  top:50%; left:25%; transform:translate(-50%,-50%);
+  z-index:5;
+}
+#yesBtn:hover { box-shadow:0 0 40px #ff2d78; }
+#noBtn {
+  position:absolute;
+  padding:clamp(10px,2vw,14px) clamp(18px,3vw,28px);
+  background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2);
+  border-radius:50px; color:rgba(255,255,255,.7);
+  font-size:clamp(14px,2.5vw,18px); font-weight:700;
+  cursor:pointer; font-family:inherit;
+  transition:all .15s;
+  top:50%; left:75%; transform:translate(-50%,-50%);
+  z-index:5;
+}
+#noToast {
+  position:absolute; bottom:12px; left:50%; transform:translateX(-50%);
+  background:rgba(255,45,120,.15); border:1px solid rgba(255,45,120,.3);
+  border-radius:30px; padding:6px 20px;
+  font-size:clamp(11px,2vw,14px); color:var(--pink2);
+  white-space:nowrap; opacity:0; z-index:10;
+  pointer-events:none;
+}
+.catch-subtitle {
+  font-size:clamp(13px,2vw,16px); color:rgba(255,255,255,.6);
+  text-align:center; margin:8px 0;
+}
+#yesGrow { font-size:clamp(11px,1.8vw,13px); color:rgba(255,215,0,.7); text-align:center; margin-top:6px; }
+
+/* ============================================================
+   SCENE 5 — FAKE ERROR
+   ============================================================ */
+#s5 { background:radial-gradient(ellipse at 50% 30%,#200000,#06000f 80%); }
+
+.err-screen {
+  text-align:center;
+  width:min(680px,95vw);
+  position:relative; z-index:20;
+}
+.err-blink {
+  font-size:clamp(30px,7vw,72px);
+  font-weight:900; color:var(--red);
+  text-shadow:0 0 20px var(--red);
+  animation:errBlink .8s steps(1) infinite;
+}
+@keyframes errBlink { 50%{opacity:0} }
+.err-sub {
+  font-size:clamp(16px,3vw,28px);
+  font-weight:700; color:rgba(255,255,255,.8);
+  margin:10px 0;
+}
+.code-block {
+  background:rgba(0,0,0,.7);
+  border:1px solid rgba(255,100,100,.25);
+  border-radius:12px;
+  padding:20px 24px;
+  font-family:'Courier New',monospace;
+  font-size:clamp(12px,2vw,15px);
+  color:#ff8888;
+  text-align:left;
+  margin:18px auto;
+  line-height:1.9;
+  white-space:pre;
+  overflow-x:auto;
+  max-width:100%;
+}
+.code-block .kw  { color:#c792ea; }
+.code-block .str { color:#c3e88d; }
+.code-block .fn  { color:#82aaff; }
+.code-block .val { color:var(--gold); }
+.stat-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 0; border-bottom:1px solid rgba(255,255,255,.06);
+  font-size:clamp(13px,2vw,16px);
+  opacity:0; transform:translateX(-20px);
+}
+.stat-row .lbl { color:rgba(255,255,255,.5); letter-spacing:2px; font-size:clamp(10px,1.5vw,12px); text-transform:uppercase; }
+.stat-row .val { font-weight:800; }
+
+/* ============================================================
+   SCENE 6 — CONFESSION
+   ============================================================ */
+#s6 { background:radial-gradient(ellipse at 50% 40%,#1a0020,#06000f 80%); }
+
+.conf-wrap { width:min(700px,95vw); text-align:center; position:relative; z-index:20; }
+
+.conf-line {
+  font-size:clamp(16px,3vw,26px);
+  color:rgba(255,255,255,.85);
+  line-height:1.75;
+  opacity:0; transform:translateY(14px);
+  margin-bottom:8px;
+}
+.conf-line.big {
+  font-size:clamp(28px,6vw,64px);
+  font-weight:900;
+  background:linear-gradient(135deg,var(--gold),var(--pink),var(--purple));
+  background-size:300%;
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:gShift 4s ease infinite;
+  line-height:1.2;
+}
+.conf-line.pink { color:var(--pink2); text-shadow:var(--neon-pink); }
+.conf-line.gold { color:var(--gold); text-shadow:var(--neon-gold); }
+.conf-line.sub  { font-size:clamp(12px,2vw,16px); color:rgba(255,255,255,.5); font-style:italic; }
+
+/* Heart SVG */
+.heart-anim {
+  margin:20px auto; opacity:0;
+  animation:heartPulse 1.4s ease-in-out infinite;
+}
+@keyframes heartPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+
+/* Response buttons */
+.resp-wrap { display:flex; flex-wrap:wrap; gap:14px; justify-content:center; margin-top:24px; opacity:0; }
+.resp-btn {
+  padding:14px 28px;
+  border:none; border-radius:50px;
+  font-size:clamp(14px,2.5vw,17px); font-weight:800;
+  font-family:inherit; cursor:pointer; letter-spacing:1px;
+  transition:transform .2s, box-shadow .2s;
+}
+.resp-btn:nth-child(1) { background:linear-gradient(135deg,var(--pink),#ff6eb4); color:white; box-shadow:var(--neon-pink); }
+.resp-btn:nth-child(2) { background:linear-gradient(135deg,var(--purple),var(--blue)); color:white; box-shadow:var(--neon-blue); }
+.resp-btn:nth-child(3) { background:linear-gradient(135deg,var(--gold),#ff8c00); color:#1a0030; box-shadow:var(--neon-gold); }
+.resp-btn:hover { transform:scale(1.08); }
+.resp-btn:active { transform:scale(.94); }
+.resp-result {
+  margin-top:22px;
+  padding:18px 28px;
+  background:var(--glass); border:1px solid var(--glass-border);
+  border-radius:18px; backdrop-filter:blur(18px);
+  font-size:clamp(15px,2.5vw,20px); font-weight:700;
+  text-align:center; opacity:0;
+  line-height:1.7;
+}
+.footer-credit {
+  font-size:clamp(11px,1.8vw,13px);
+  color:rgba(255,255,255,.35);
+  margin-top:24px; font-style:italic;
+}
+
+/* ============================================================
+   FLOATING HEARTS & PARTICLES
+   ============================================================ */
+.fheart { position:fixed; pointer-events:none; z-index:6; font-size:20px; animation:fhFloat 4s ease-out forwards; }
+@keyframes fhFloat { 0%{opacity:1;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(-80vh) scale(.6)} }
+
+.sparkDot { position:fixed; pointer-events:none; z-index:7; border-radius:50%; width:5px;height:5px; animation:sDie .7s ease-out forwards; }
+@keyframes sDie { 0%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:scale(0) translateY(-18px)} }
+
+/* progress dots */
+.prog-dots { display:flex; gap:8px; justify-content:center; margin:16px 0; }
+.prog-dot { width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.15); transition:all .3s; }
+.prog-dot.done { background:var(--pink); box-shadow:var(--neon-pink); }
+
+/* ============================================================
+   GLITCH TITLE
+   ============================================================ */
+.glitch-title {
+  position:relative; font-size:clamp(20px,4vw,38px); font-weight:900;
+  color:white; letter-spacing:2px; text-align:center; margin-bottom:12px;
+}
+.glitch-title::before,.glitch-title::after {
+  content:attr(data-t);
+  position:absolute; top:0;left:0;width:100%;
+  overflow:hidden; clip-path:polygon(0 0,100% 0,100% 45%,0 45%);
+}
+.glitch-title::before { color:var(--pink); animation:gl1 3s steps(2) infinite; transform:translate(-2px,0); }
+.glitch-title::after  { color:var(--blue); animation:gl2 3s steps(2) .1s infinite; transform:translate(2px,0); clip-path:polygon(0 55%,100% 55%,100% 100%,0 100%); }
+@keyframes gl1 { 0%,90%,100%{opacity:0} 91%{opacity:1} }
+@keyframes gl2 { 0%,88%,100%{opacity:0} 89%{opacity:1} }
+
+/* ============================================================
+   ANIMATED GRADIENTS BG
+   ============================================================ */
+.grad-orb {
+  position:fixed; border-radius:50%;
+  filter:blur(90px); opacity:.18;
+  pointer-events:none; z-index:1;
+  animation:orbDrift ease-in-out infinite alternate;
+}
+@keyframes orbDrift { 0%{transform:translate(0,0)} 100%{transform:translate(40px,30px)} }
+
+/* ============================================================
+   RESPONSIVE UTIL
+   ============================================================ */
+@media(max-width:600px){
+  .card,.terminal { padding:18px; }
+  #catchArena { height:260px; }
+  .code-block { font-size:11px; }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
+
+/* scroll for tall scenes */
+#s3,#s5,#s6 { overflow-y:auto; }
+#s3 .card,#s5 .err-screen,#s6 .conf-wrap { margin:40px auto; }
+
+/* quiz progress text */
+#quizStatus { font-size:clamp(14px,2.5vw,18px); color:var(--gold); text-align:center; margin-bottom:10px; font-weight:700; min-height:28px; }
+</style>
+</head>
+<body>
+
+<!-- Gradient orbs -->
+<div class="grad-orb" style="width:400px;height:400px;background:#7b2fff;top:-100px;left:-100px;animation-duration:8s;"></div>
+<div class="grad-orb" style="width:350px;height:350px;background:#ff2d78;bottom:-80px;right:-80px;animation-duration:11s;animation-delay:-4s;"></div>
+<div class="grad-orb" style="width:250px;height:250px;background:#00d4ff;top:40%;left:60%;animation-duration:14s;animation-delay:-7s;"></div>
+
+<!-- Canvases -->
+<canvas id="bgCanvas"></canvas>
+<canvas id="fwCanvas"></canvas>
+
+<!-- Custom cursor -->
+<div id="cur"></div>
+<div id="curDot"></div>
+
+<!-- Sound toggle -->
+<button id="sndBtn">🔊 <span>SOUND</span></button>
+
+<!-- Scenes shell -->
+<div id="shell">
+
+  <!-- ============================================================
+       SCENE 1: BOOT TERMINAL
+       ============================================================ -->
+  <section class="scene on" id="s1">
+    <div class="terminal" id="termBox">
+      <div class="t-bar">
+        <div class="td r"></div><div class="td y"></div><div class="td g"></div>
+        <span class="t-title">NIDHI_DETECTION_SYSTEM v2.0 — CLASSIFIED</span>
+      </div>
+      <div id="tLines">
+        <div class="tline" id="t1">$ Initializing Nidhi Detection System...<span class="tcursor"></span></div>
+        <div class="tline" id="t2">$ Connecting to secret feelings server... ✓</div>
+        <div class="tline cyan" id="t3">$ Scanning for cuteness... <span id="cuteBar">░░░░░░░░░░</span> 0%</div>
+        <div class="tline warn" id="t4">⚠  WARNING: Extreme Cuteness Detected 🚨</div>
+        <div class="tline" id="t5">$ Running height sensor...</div>
+        <div class="tline warn" id="t6">⚠  Height detected: Classified 🤏😂</div>
+        <div class="tline" id="t7">$ Checking attitude levels... <span style="color:#ff5f56">OVERLOADED</span></div>
+        <div class="tline err"  id="t8">✗  Logic.exe has crashed. Feelings detected.</div>
+        <div class="tline big" id="t9">🚨 IMPORTANT MESSAGE INCOMING 🚨<span class="tcursor"></span></div>
+        <div class="tline cyan" id="t10">$ Preparing an important message... please wait...</div>
+      </div>
+    </div>
+    <button class="boot-next-btn" id="bootNext">OPEN MESSAGE →</button>
+  </section>
+
+  <!-- ============================================================
+       SCENE 2: HEIGHT TROLL
+       ============================================================ -->
+  <section class="scene" id="s2">
+    <div class="card">
+      <div style="text-align:center">
+        <div class="section-badge">🔬 OFFICIAL INVESTIGATION</div>
+        <div class="glitch-title" data-t="🚨 HEIGHT INVESTIGATION 🚨">🚨 HEIGHT INVESTIGATION 🚨</div>
+        <p class="body-text" style="margin-bottom:6px;">After <strong>years of scientific research</strong>, NASA and ISRO have both failed to determine whether Nidhi is short…<br>or the Earth is simply <em>too tall</em>. 😂</p>
+        <p class="body-text" style="color:rgba(255,215,0,.7);font-size:clamp(12px,2vw,15px);">"We have summoned the world's finest rulers, measuring tapes, and even lasers. All have returned confused."<br>— Ministry of Heights, 2026</p>
+
+        <!-- Animated ruler -->
+        <div class="ruler-wrap">
+          <svg class="ruler-svg" viewBox="0 0 200 200" id="rulerSvg">
+            <!-- Ruler body -->
+            <rect x="80" y="10" width="40" height="180" rx="4" fill="#1a0030" stroke="#7b2fff" stroke-width="1.5"/>
+            <!-- Tick marks -->
+            <line x1="80" y1="20" x2="100" y2="20" stroke="#ff2d78" stroke-width="1.5"/>
+            <line x1="80" y1="38" x2="95" y2="38" stroke="rgba(255,255,255,.4)" stroke-width="1"/>
+            <line x1="80" y1="56" x2="100" y2="56" stroke="#ff2d78" stroke-width="1.5"/>
+            <line x1="80" y1="74" x2="95" y2="74" stroke="rgba(255,255,255,.4)" stroke-width="1"/>
+            <line x1="80" y1="92" x2="100" y2="92" stroke="#ff2d78" stroke-width="1.5"/>
+            <line x1="80" y1="110" x2="95" y2="110" stroke="rgba(255,255,255,.4)" stroke-width="1"/>
+            <line x1="80" y1="128" x2="100" y2="128" stroke="#ff2d78" stroke-width="1.5"/>
+            <line x1="80" y1="146" x2="95" y2="146" stroke="rgba(255,255,255,.4)" stroke-width="1"/>
+            <line x1="80" y1="164" x2="100" y2="164" stroke="#ff2d78" stroke-width="1.5"/>
+            <line x1="80" y1="182" x2="95" y2="182" stroke="rgba(255,255,255,.4)" stroke-width="1"/>
+            <!-- Labels -->
+            <text x="110" y="24" fill="rgba(255,255,255,.5)" font-size="9" font-family="Courier New">6ft</text>
+            <text x="110" y="60" fill="rgba(255,255,255,.5)" font-size="9" font-family="Courier New">5ft</text>
+            <text x="110" y="96" fill="rgba(255,255,255,.5)" font-size="9" font-family="Courier New">4ft</text>
+            <text x="110" y="132" fill="rgba(255,255,255,.5)" font-size="9" font-family="Courier New">3ft</text>
+            <text x="110" y="168" fill="rgba(255,255,255,.5)" font-size="9" font-family="Courier New">2ft</text>
+            <!-- Character indicator (animated) -->
+            <g id="charIndicator">
+              <circle cx="60" cy="168" r="10" fill="#ff6eb4" filter="url(#glow)"/>
+              <text x="60" y="172" text-anchor="middle" font-size="12">🤏</text>
+              <line x1="70" y1="168" x2="80" y2="168" stroke="#ff2d78" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <text x="26" y="165" fill="#ff2d78" font-size="8" font-family="Courier New">Nidhi→</text>
+            </g>
+            <defs>
+              <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <!-- Question mark at top -->
+            <text x="95" y="8" text-anchor="middle" fill="#ffd700" font-size="14" font-weight="bold" style="animation:none">?</text>
+          </svg>
+        </div>
+
+        <div class="measure-result" id="measureResult">Click the button to officially measure Nidhi's height 🔬</div>
+        <button class="act-btn pink" id="measureBtn" style="margin:0 auto 16px;display:block;">Measure My Height 😤</button>
+        <button class="act-btn gold" id="s2Next" style="display:none;margin:0 auto;">NEXT PHASE →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCENE 3: QUIZ
+       ============================================================ -->
+  <section class="scene" id="s3">
+    <div class="card" id="quizCard">
+      <div class="section-badge">🤨 OFFICIAL NIDHI VERIFICATION</div>
+      <div class="scene-title" style="font-size:clamp(20px,4vw,36px);">"Are You Actually Nidhi?" 🤨</div>
+      <div id="quizStatus"></div>
+      <div class="quiz-num" id="quizNum">QUESTION 1 OF 2</div>
+      <div class="quiz-q" id="quizQ">What is your strongest weapon?</div>
+      <div class="quiz-opts" id="quizOpts">
+        <button class="qopt" data-q="0" data-i="0">My smile 😌</button>
+        <button class="qopt" data-q="0" data-i="1">My attitude 😤</button>
+        <button class="qopt" data-q="0" data-i="2">My height 🤏</button>
+        <button class="qopt" data-q="0" data-i="3">All of the above 💀</button>
+      </div>
+      <div class="quiz-result" id="quizResult">Correct answer: All of the above 😂 (Obviously.)</div>
+      <button class="act-btn pink" id="quizNext" style="display:none;margin:16px auto 0;display:none;">NEXT →</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCENE 4: CATCH THE BUTTON
+       ============================================================ -->
+  <section class="scene" id="s4">
+    <div style="text-align:center;position:relative;z-index:20;width:min(600px,95vw);">
+      <div class="section-badge">😈 MANDATORY CHALLENGE</div>
+      <div class="scene-title" style="font-size:clamp(22px,4.5vw,42px);">Before the important message…</div>
+      <p class="catch-subtitle">You must first catch the <strong>YES</strong> button.</p>
+      <p class="catch-subtitle" style="color:rgba(255,45,120,.7);font-size:clamp(11px,1.8vw,14px);">(The NO button has… other plans. 😂)</p>
+      <div id="catchArena">
+        <button id="yesBtn">YES 😍</button>
+        <button id="noBtn">NO 😒</button>
+        <div id="noToast"></div>
+      </div>
+      <div id="yesGrow" style="font-size:clamp(11px,1.8vw,13px);color:rgba(255,215,0,.7);text-align:center;margin-top:6px;">YES is getting more attractive the longer you look at it 👀</div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCENE 5: FAKE SYSTEM ERROR
+       ============================================================ -->
+  <section class="scene" id="s5">
+    <div class="err-screen">
+      <div class="err-blink" id="errTitle">SYSTEM ERROR 🚨</div>
+      <div class="err-sub" id="errSub1" style="opacity:0">Heart.exe has crashed.</div>
+      <div class="err-sub" id="errSub2" style="opacity:0;color:rgba(255,255,255,.6);font-size:clamp(13px,2vw,18px);">Reason: A girl named Nidhi was detected.</div>
+
+      <div class="code-block" id="codeBlock" style="opacity:0">
+<span class="kw">if</span> (girl.<span class="fn">name</span> === <span class="str">"Nidhi"</span>) {
+    heart.<span class="fn">status</span> = <span class="str">"stolen"</span>;
+    happiness<span class="kw">++</span>;
+    logic = <span class="val">false</span>;
+    brain.<span class="fn">reboot</span>(); <span style="color:#546e7a">// doesn't work</span>
+}</div>
+
+      <div style="max-width:480px;margin:0 auto;width:100%">
+        <div class="stat-row" id="sr1"><span class="lbl">ANALYZING</span><span class="val" style="color:var(--blue)">feelings... ▓▓▓▓▓▓▓▓▓▓ DONE</span></div>
+        <div class="stat-row" id="sr2"><span class="lbl">CUTENESS LEVEL</span><span class="val" style="color:var(--pink)">∞ 💕</span></div>
+        <div class="stat-row" id="sr3"><span class="lbl">DANGER LEVEL</span><span class="val" style="color:var(--red)">High ⚠️</span></div>
+        <div class="stat-row" id="sr4"><span class="lbl">HEIGHT LEVEL</span><span class="val" style="color:var(--gold)">Classified 🤏😂</span></div>
+        <div class="stat-row" id="sr5"><span class="lbl">IMPORTANCE</span><span class="val" style="color:var(--green)">1,000,000% ❤️</span></div>
+      </div>
+      <button class="act-btn pink" id="s5Next" style="margin:22px auto 0;display:none;">SEE THE MESSAGE →</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCENE 6: CONFESSION
+       ============================================================ -->
+  <section class="scene" id="s6">
+    <div class="conf-wrap">
+
+      <div class="conf-line" id="c1">Okay Nidhi… Enough trolling 😂❤️</div>
+      <div class="conf-line" id="c2">Jokes apart…</div>
+      <div class="conf-line" id="c3">I genuinely wanted to tell you something.</div>
+
+      <!-- Heart SVG -->
+      <svg class="heart-anim" id="heartSvg" width="90" height="80" viewBox="0 0 90 80">
+        <defs>
+          <radialGradient id="hg" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff6eb4"/>
+            <stop offset="100%" stop-color="#ff2d78"/>
+          </radialGradient>
+        </defs>
+        <path d="M45 72 C10 50 5 15 25 10 C35 7 45 18 45 18 C45 18 55 7 65 10 C85 15 80 50 45 72Z" fill="url(#hg)" filter="url(#hglow)"/>
+        <defs><filter id="hglow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      </svg>
+
+      <div class="conf-line big" id="c4">Nidhi, I Like You ❤️</div>
+
+      <div class="conf-line" id="c5">A lot more than I probably show.</div>
+      <div class="conf-line" id="c6" style="font-size:clamp(13px,2vw,17px);color:rgba(255,255,255,.75);max-width:560px;margin-inline:auto;">You are cute, annoying, funny, dangerous, and sometimes impossible to understand… but somehow, you have become someone I genuinely enjoy thinking about.</div>
+      <div class="conf-line" id="c7" style="color:rgba(255,255,255,.65);font-size:clamp(13px,2vw,17px);">So yes… this entire ridiculous website, the coding, the animations, and even the height jokes had one simple purpose…</div>
+
+      <div class="conf-line big" id="c8" style="font-size:clamp(24px,5.5vw,58px);margin-top:8px;">TO TELL YOU THAT<br>I LIKE YOU, NIDHI ❤️</div>
+
+      <div class="conf-line pink" id="c9">And honestly… I hope this made you smile. 🙂</div>
+
+      <div class="conf-line" id="c10" style="font-size:clamp(20px,4vw,38px);font-weight:900;color:var(--gold);text-shadow:var(--neon-gold);">So Nidhi… what do you think? 👀❤️</div>
+
+      <!-- Response buttons -->
+      <div class="resp-wrap" id="respWrap">
+        <button class="resp-btn" id="rb1">Awww 🥹❤️</button>
+        <button class="resp-btn" id="rb2">You're stupid 😂</button>
+        <button class="resp-btn" id="rb3">I knew it 😏</button>
+      </div>
+
+      <div class="resp-result" id="respResult"></div>
+
+      <p class="footer-credit" id="footerCredit" style="opacity:0">Made with unnecessary coding, unnecessary effort, and probably unnecessary feelings… by Harsh 😂❤️</p>
+    </div>
+  </section>
+
+</div><!-- end shell -->
+
+<script>
+// ============================================================
+//  GSAP
+// ============================================================
+// gsap loaded from CDN
+
+// ============================================================
+//  AUDIO
+// ============================================================
+let sndOn = true;
+let aCtx = null;
+function getACtx() {
+  if (!aCtx) { try { aCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
+  return aCtx;
+}
+function tone(f, type, dur, vol, delay) {
+  if (!sndOn) return;
+  const ctx = getACtx(); if (!ctx) return;
+  delay = delay || 0;
+  try {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = type || 'sine';
+    o.frequency.value = f;
+    const t = ctx.currentTime + delay;
+    g.gain.setValueAtTime(vol || 0.08, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + 0.01);
+  } catch(e){}
+}
+function playClick() { tone(880,'sine',.1,.06); }
+function playPop()   { tone(660,'triangle',.15,.07); }
+function playSuccess() {
+  [523,659,784,1047].forEach((f,i) => tone(f,'sine',.3,.08,i*.1));
+}
+function playGlitch() {
+  [200,150,180,120].forEach((f,i) => tone(f,'sawtooth',.08,.12,i*.06));
+}
+function playAlarm() {
+  [440,550,440,550].forEach((f,i) => tone(f,'square',.2,.1,i*.2));
+}
+function playHappy() {
+  const m=[264,264,297,264,352,330,264,264,297,264,396,352];
+  const d=[.3,.1,.4,.4,.4,.8,.3,.1,.4,.4,.4,.8];
+  let t=0;
+  m.forEach((f,i)=>{ tone(f,'triangle',d[i],.07,t); t+=d[i]; });
+}
+function noiseBlip() {
+  const ctx = getACtx(); if (!ctx||!sndOn) return;
+  try {
+    const buf = ctx.createBuffer(1, ctx.sampleRate*.08, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*(1-i/d.length);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain(); g.gain.value=.15;
+    src.connect(g); g.connect(ctx.destination); src.start();
+  } catch(e){}
+}
+
+document.getElementById('sndBtn').addEventListener('click',()=>{
+  sndOn=!sndOn;
+  const btn=document.getElementById('sndBtn');
+  btn.innerHTML = sndOn ? '🔊 <span>SOUND</span>' : '🔇 <span>OFF</span>';
+  if(sndOn) getACtx();
+  playClick();
+});
+
+// ============================================================
+//  CURSOR
+// ============================================================
+const cur=document.getElementById('cur'), curDot=document.getElementById('curDot');
+if(window.matchMedia('(pointer:fine)').matches){
+  let mx=0,my=0;
+  document.addEventListener('mousemove',e=>{
+    mx=e.clientX; my=e.clientY;
+    gsap.to(cur,{x:mx,y:my,duration:.1});
+    gsap.to(curDot,{x:mx,y:my,duration:.05});
+    if(Math.random()<.25) spawnSparkle(mx,my);
+  });
+  document.addEventListener('mouseover',e=>{ if(e.target.closest('button,a')) cur.classList.add('big'); });
+  document.addEventListener('mouseout', e=>{ if(e.target.closest('button,a')) cur.classList.remove('big'); });
+}
+
+function spawnSparkle(x,y){
+  const c=['#ffd700','#ff2d78','#7b2fff','#00d4ff','#00ff88'];
+  const el=document.createElement('div');
+  el.className='sparkDot';
+  el.style.cssText=`left:${x+(Math.random()-0.5)*12}px;top:${y+(Math.random()-0.5)*12}px;background:${c[Math.floor(Math.random()*c.length)]};`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),700);
+}
+
+// ============================================================
+//  CANVAS: STARS
+// ============================================================
+const bgC=document.getElementById('bgCanvas');
+const bgCtx=bgC.getContext('2d');
+let stars=[];
+function resizeAll(){
+  bgC.width=fwC.width=window.innerWidth;
+  bgC.height=fwC.height=window.innerHeight;
+  buildStars();
+}
+function buildStars(){
+  stars=[];
+  const n=Math.min(150,Math.floor(window.innerWidth*window.innerHeight/7000));
+  for(let i=0;i<n;i++) stars.push({x:Math.random()*bgC.width,y:Math.random()*bgC.height,r:Math.random()*1.4+.3,a:Math.random(),sp:Math.random()*.02+.005});
+}
+function drawStars(){
+  bgCtx.clearRect(0,0,bgC.width,bgC.height);
+  stars.forEach(s=>{
+    s.a+=s.sp; if(s.a>1||s.a<0) s.sp*=-1;
+    bgCtx.beginPath(); bgCtx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    bgCtx.fillStyle=`rgba(255,255,255,${Math.abs(s.a).toFixed(2)})`;
+    bgCtx.fill();
+  });
+}
+
+// ============================================================
+//  CANVAS: FIREWORKS
+// ============================================================
+const fwC=document.getElementById('fwCanvas');
+const fwCtx=fwC.getContext('2d');
+let fwParts=[];
+function launchFW(x,y){
+  const cols=['#ff2d78','#ffd700','#7b2fff','#00d4ff','#00ff88','#ff6eb4','#ff8c00'];
+  const n=50+Math.floor(Math.random()*30);
+  for(let i=0;i<n;i++){
+    const a=(Math.PI*2/n)*i+Math.random()*.3;
+    const spd=2+Math.random()*5;
+    fwParts.push({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,life:1,decay:.013+Math.random()*.015,col:cols[Math.floor(Math.random()*cols.length)],r:1.5+Math.random()*2});
+  }
+}
+function burstFW(n,dur){
+  let i=0;
+  const iv=setInterval(()=>{
+    launchFW(80+Math.random()*(window.innerWidth-160),60+Math.random()*(window.innerHeight*.55));
+    if(++i>=n) clearInterval(iv);
+  },(dur||3000)/n);
+}
+function drawFW(){
+  fwCtx.clearRect(0,0,fwC.width,fwC.height);
+  fwParts=fwParts.filter(p=>p.life>0);
+  fwParts.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.vy+=.09; p.vx*=.98; p.life-=p.decay;
+    fwCtx.beginPath(); fwCtx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    fwCtx.fillStyle=p.col; fwCtx.globalAlpha=Math.max(0,p.life);
+    fwCtx.fill(); fwCtx.globalAlpha=1;
+  });
+}
+
+// ============================================================
+//  CONFETTI
+// ============================================================
+function bigConfetti(){
+  const c=['#ff2d78','#ffd700','#7b2fff','#00d4ff','#00ff88','#ff6eb4'];
+  confetti({particleCount:200,spread:160,startVelocity:52,colors:c,origin:{y:.4}});
+  setTimeout(()=>{
+    confetti({particleCount:120,angle:60,spread:80,origin:{x:0,y:.6},colors:c});
+    confetti({particleCount:120,angle:120,spread:80,origin:{x:1,y:.6},colors:c});
+  },400);
+}
+function contConfetti(ms){
+  const end=Date.now()+ms;
+  const c=['#ff2d78','#ffd700','#7b2fff','#00d4ff','#ff6eb4'];
+  (function f(){
+    confetti({particleCount:5,angle:60,spread:55,origin:{x:0},colors:c});
+    confetti({particleCount:5,angle:120,spread:55,origin:{x:1},colors:c});
+    if(Date.now()<end) requestAnimationFrame(f);
+  })();
+}
+
+// ============================================================
+//  SCREEN SHAKE
+// ============================================================
+function shake(){
+  document.body.style.animation='none';
+  requestAnimationFrame(()=>{
+    document.body.style.animation='shk .4s ease';
+    setTimeout(()=>document.body.style.animation='',400);
+  });
+}
+const shkStyle=document.createElement('style');
+shkStyle.textContent='@keyframes shk{0%,100%{transform:translate(0,0)}10%{transform:translate(-7px,4px)}30%{transform:translate(7px,-4px)}50%{transform:translate(-5px,5px)}70%{transform:translate(5px,-3px)}90%{transform:translate(-3px,3px)}}';
+document.head.appendChild(shkStyle);
+
+// ============================================================
+//  FLOATING HEARTS
+// ============================================================
+function spawnHearts(n){
+  const em=['❤️','💕','💖','💗','💓','💝','🌸','✨','💫'];
+  for(let i=0;i<n;i++){
+    setTimeout(()=>{
+      const h=document.createElement('div');
+      h.className='fheart';
+      h.textContent=em[Math.floor(Math.random()*em.length)];
+      h.style.cssText=`left:${5+Math.random()*90}%;bottom:${Math.random()*20}%;font-size:${16+Math.random()*22}px;animation-duration:${3+Math.random()*2}s;`;
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(),(parseFloat(h.style.animationDuration)+.1)*1000);
+    },i*140);
+  }
+}
+
+// ============================================================
+//  SCENE TRANSITION
+// ============================================================
+function goTo(nextId){
+  const cur2=document.querySelector('.scene.on');
+  const nxt=document.getElementById(nextId);
+  if(!nxt) return;
+  gsap.to(cur2,{opacity:0,scale:.94,duration:.55,onComplete:()=>{
+    cur2.classList.remove('on'); cur2.style.visibility='hidden';
+    nxt.classList.add('on'); nxt.style.visibility='visible';
+    gsap.fromTo(nxt,{opacity:0,scale:1.04},{opacity:1,scale:1,duration:.6});
+    if(nextId==='s2') initS2();
+    if(nextId==='s3') initS3();
+    if(nextId==='s4') initS4();
+    if(nextId==='s5') initS5();
+    if(nextId==='s6') initS6();
+  }});
+}
+
+// ============================================================
+//  SCENE 1: BOOT SEQUENCE
+// ============================================================
+(function initS1(){
+  const lines=[
+    {id:'t1',d:.6},
+    {id:'t2',d:1.4},
+    {id:'t3',d:2.2},
+    {id:'t4',d:3.6},
+    {id:'t5',d:4.6},
+    {id:'t6',d:5.4},
+    {id:'t7',d:6.2},
+    {id:'t8',d:7.0},
+    {id:'t9',d:8.2},
+    {id:'t10',d:9.0}
+  ];
+  lines.forEach(l=>{
+    gsap.to('#'+l.id,{opacity:1,duration:.3,delay:l.d});
+    gsap.delayedCall(l.d,()=>{ if(l.id==='t4'||l.id==='t8') playGlitch(); else tone(380+(lines.indexOf(l)*30),'triangle',.12,.05); });
+  });
+  // Animate cute bar
+  gsap.delayedCall(2.2,()=>{
+    const bar=document.getElementById('cuteBar');
+    const t3=document.getElementById('t3');
+    let pct=0;
+    const iv=setInterval(()=>{
+      pct+=10;
+      const filled='█'.repeat(pct/10)+'░'.repeat(10-pct/10);
+      bar.textContent=filled;
+      const txt=t3.innerHTML;
+      t3.innerHTML=`$ Scanning for cuteness... <span id="cuteBar">${filled}</span> ${pct}%`;
+      if(pct>=100){ clearInterval(iv); playSuccess(); }
+    },150);
+  });
+  // Show boot next btn
+  gsap.to('#bootNext',{opacity:1,duration:.5,delay:10.2});
+  gsap.delayedCall(10.2,()=>{ shake(); });
+})();
+
+document.getElementById('bootNext').addEventListener('click',()=>{
+  playClick(); shake();
+  gsap.delayedCall(.2,()=>goTo('s2'));
+});
+
+// ============================================================
+//  SCENE 2: HEIGHT TROLL
+// ============================================================
+const heightResults=[
+  'ERROR: Subject too cute to measure 🤏',
+  'Height calculation failed due to excessive attitude 😂',
+  'Detected: Pocket-sized danger ⚠️',
+  'NASA has requested a smaller measuring tape. 🚀',
+  'Conclusion: Cute + Short + Dangerous 💀',
+  'Measuring tape started crying. Results inconclusive. 😭',
+  'OVERFLOW ERROR: Too much personality for this scale.',
+  'Height: [REDACTED] 🔒 — National Security Issue.',
+  'Scientists have left the building. 🏃💨',
+  'ERROR 404: Height not found in observable universe.'
+];
+let hIdx=0, measureCount=0;
+
+function initS2(){
+  const charEl=document.getElementById('charIndicator');
+  // Bob animation for the character
+  gsap.to(charEl,{y:-8,duration:.8,yoyo:true,repeat:-1,ease:'sine.inOut'});
+}
+
+document.getElementById('measureBtn').addEventListener('click',()=>{
+  playPop();
+  const res=document.getElementById('measureResult');
+  const s2n=document.getElementById('s2Next');
+  res.style.opacity='0';
+  setTimeout(()=>{
+    res.textContent=heightResults[hIdx%heightResults.length];
+    hIdx++;
+    res.style.opacity='1';
+    shake();
+    spawnHearts(3);
+  },300);
+  measureCount++;
+  if(measureCount>=3 && s2n.style.display==='none'){
+    s2n.style.display='block';
+    gsap.fromTo(s2n,{opacity:0,y:10},{opacity:1,y:0,duration:.5,delay:.3});
+  }
+});
+
+document.getElementById('s2Next').addEventListener('click',()=>{ playClick(); goTo('s3'); });
+
+// ============================================================
+//  SCENE 3: QUIZ
+// ============================================================
+const quizData=[
+  {
+    q:'What is your strongest weapon?',
+    opts:['My smile 😌','My attitude 😤','My height 🤏','All of the above 💀'],
+    res:'Correct answer: All of the above 😂 (Obviously. No debate.)'
+  },
+  {
+    q:'What happens when Nidhi enters a room?',
+    opts:['Everyone becomes happy 🥰','Everyone gets scared 😨','The ceiling feels taller 😂','Science gets confused 🔬'],
+    res:'Correct answer: ALL OF THEM. Simultaneously. 😂❤️'
+  }
+];
+let qIdx=0, quizDone=false;
+
+function initS3(){
+  qIdx=0; quizDone=false;
+  renderQuestion(0);
+}
+
+function renderQuestion(i){
+  const d=quizData[i];
+  document.getElementById('quizNum').textContent=`QUESTION ${i+1} OF ${quizData.length}`;
+  document.getElementById('quizQ').textContent=d.q;
+  const opts=document.getElementById('quizOpts');
+  opts.innerHTML='';
+  d.opts.forEach((o,j)=>{
+    const btn=document.createElement('button');
+    btn.className='qopt';
+    btn.textContent=o;
+    btn.addEventListener('click',()=>handleAnswer(i,j));
+    opts.appendChild(btn);
+  });
+  const res=document.getElementById('quizResult');
+  res.style.opacity='0';
+  document.getElementById('quizNext').style.display='none';
+  document.getElementById('quizStatus').textContent='';
+}
+
+function handleAnswer(qi,ai){
+  if(quizDone) return;
+  playPop(); shake();
+  document.querySelectorAll('.qopt').forEach(b=>{ b.style.pointerEvents='none'; b.style.opacity='.5'; });
+  const res=document.getElementById('quizResult');
+  res.textContent=quizData[qi].res;
+  res.style.opacity='1';
+  document.getElementById('quizStatus').textContent='✓ Answer recorded 😂';
+  spawnHearts(5);
+  const nxt=document.getElementById('quizNext');
+  setTimeout(()=>{
+    nxt.style.display='block';
+    gsap.fromTo(nxt,{opacity:0,y:10},{opacity:1,y:0,duration:.4});
+    nxt.onclick=()=>{
+      playClick();
+      if(qi<quizData.length-1){
+        qIdx++;
+        renderQuestion(qIdx);
+      } else {
+        quizDone=true;
+        goTo('s4');
+      }
+    };
+  },900);
+}
+
+document.getElementById('quizNext').style.display='none';
+
+// ============================================================
+//  SCENE 4: CATCH THE BUTTON
+// ============================================================
+const noMsgs=['Nice try 😂','Nidhi thinks she has a choice 💀','System has rejected NO.','Access denied 😈','Error 404: NO button not available.','Be honest now 😏','NO has entered witness protection.','Running away faster than your height is growing. 😂','The NO button is allergic to honesty.','404 No Not Found 🫡'];
+let noIdx=0, noMoveEnabled=true, yesClicked=false;
+let yesScale=1;
+let noBtnPos={x:75,y:50};
+let yesBtnPos={x:25,y:50};
+let arenaW=0, arenaH=0;
+let noToastTimer=null;
+
+function initS4(){
+  const arena=document.getElementById('catchArena');
+  const yBtn=document.getElementById('yesBtn');
+  const nBtn=document.getElementById('noBtn');
+  const toast=document.getElementById('noToast');
+  yesClicked=false; noMoveEnabled=true; yesScale=1;
+  noBtnPos={x:75,y:50}; yesBtnPos={x:25,y:50};
+
+  function updateArena(){
+    arenaW=arena.offsetWidth; arenaH=arena.offsetHeight;
+  }
+  updateArena();
+
+  function positionBtn(btn,xPct,yPct){
+    const bw=btn.offsetWidth||80, bh=btn.offsetHeight||44;
+    const maxX=100-bw/arenaW*100, maxY=100-bh/arenaH*100;
+    const cx=Math.max(2,Math.min(maxX, xPct));
+    const cy=Math.max(2,Math.min(maxY, yPct));
+    btn.style.left=cx+'%'; btn.style.top=cy+'%';
+    btn.style.transform='translate(0,0)';
+  }
+  positionBtn(yBtn,yesBtnPos.x,yesBtnPos.y);
+  positionBtn(nBtn,noBtnPos.x,noBtnPos.y);
+
+  function showToast(msg){
+    clearTimeout(noToastTimer);
+    toast.textContent=msg; toast.style.opacity='1';
+    noToastTimer=setTimeout(()=>toast.style.opacity='0',1800);
+  }
+  function moveNo(){
+    if(!noMoveEnabled||yesClicked) return;
+    updateArena();
+    const bw=nBtn.offsetWidth||70, bh=nBtn.offsetHeight||40;
+    const maxX=100-bw/arenaW*100, maxY=100-bh/arenaH*100;
+    let nx=Math.random()*maxX;
+    let ny=Math.random()*maxY;
+    // Keep it away from YES
+    const dist=Math.sqrt((nx-yesBtnPos.x)**2+(ny-yesBtnPos.y)**2);
+    if(dist<30){ nx=nx+30*(nx>yesBtnPos.x?1:-1); ny=ny+20*(ny>yesBtnPos.y?1:-1); }
+    nx=Math.max(2,Math.min(maxX,nx));
+    ny=Math.max(2,Math.min(maxY,ny));
+    noBtnPos={x:nx,y:ny};
+    positionBtn(nBtn,nx,ny);
+    noIdx++;
+    showToast(noMsgs[noIdx%noMsgs.length]);
+    playClick();
+  }
+
+  // Desktop: mouseover on NO
+  nBtn.addEventListener('mouseover',moveNo);
+  // Mobile: touchstart on NO
+  nBtn.addEventListener('touchstart',(e)=>{ e.preventDefault(); moveNo(); },{passive:false});
+  // Click NO
+  nBtn.addEventListener('click',()=>{ moveNo(); noiseBlip(); });
+
+  // YES button grow effect
+  const growInterval=setInterval(()=>{
+    if(yesClicked){ clearInterval(growInterval); return; }
+    yesScale=Math.min(yesScale+.04,1.6);
+    yBtn.style.transform=`translate(0,0) scale(${yesScale})`;
+    yBtn.style.boxShadow=`0 0 ${20+yesScale*20}px #ff2d78, 0 0 ${40+yesScale*30}px #ff2d78`;
+  },800);
+
+  yBtn.addEventListener('click',()=>{
+    if(yesClicked) return;
+    yesClicked=true; noMoveEnabled=false;
+    clearInterval(growInterval);
+    playSuccess(); shake(); bigConfetti(); spawnHearts(15);
+    gsap.to(yBtn,{scale:1.3,duration:.3,yoyo:true,repeat:1,onComplete:()=>{
+      gsap.to('#s4',{opacity:0,scale:.94,duration:.5,onComplete:()=>goTo('s5')});
+    }});
+  });
+}
+
+// ============================================================
+//  SCENE 5: FAKE ERROR
+// ============================================================
+function initS5(){
+  playAlarm(); shake();
+  const rows=['sr1','sr2','sr3','sr4','sr5'];
+  gsap.to('#errSub1',{opacity:1,duration:.5,delay:.8});
+  gsap.to('#errSub2',{opacity:.8,duration:.5,delay:1.5});
+  gsap.to('#codeBlock',{opacity:1,duration:.6,delay:2.4});
+  rows.forEach((r,i)=>gsap.to('#'+r,{opacity:1,x:0,duration:.5,delay:3.2+i*.4}));
+  gsap.delayedCall(3.2+rows.length*.4+.4,()=>{
+    const nxt=document.getElementById('s5Next');
+    nxt.style.display='block';
+    gsap.fromTo(nxt,{opacity:0,y:14},{opacity:1,y:0,duration:.5});
+    spawnHearts(6);
+  });
+}
+
+document.getElementById('s5Next').addEventListener('click',()=>{ playClick(); goTo('s6'); });
+
+// ============================================================
+//  SCENE 6: CONFESSION
+// ============================================================
+function initS6(){
+  const lines=['c1','c2','c3','c4','c5','c6','c7','c8','c9','c10'];
+  const delays=[.5,1.5,2.3,3.4,4.6,5.6,6.8,8.0,9.2,10.2];
+
+  gsap.set(lines.map(l=>'#'+l),{opacity:0,y:14});
+  gsap.set('#heartSvg',{opacity:0});
+  gsap.set('#respWrap',{opacity:0});
+  gsap.set('#footerCredit',{opacity:0});
+
+  lines.forEach((id,i)=>{
+    gsap.to('#'+id,{opacity:1,y:0,duration:.7,delay:delays[i]});
+    gsap.delayedCall(delays[i],()=>{ tone(280+i*35,'sine',.2,.05); });
+    if(id==='c4'){
+      gsap.to('#heartSvg',{opacity:1,duration:.8,delay:delays[i]-.2});
+      gsap.delayedCall(delays[i],()=>{ bigConfetti(); burstFW(8,3000); launchBalloonsBatch(8); playSuccess(); spawnHearts(20); });
+    }
+    if(id==='c8'){
+      gsap.delayedCall(delays[i],()=>{ bigConfetti(); spawnHearts(25); shake(); contConfetti(4000); });
+    }
+  });
+  gsap.to('#respWrap',{opacity:1,duration:.6,delay:delays[lines.length-1]+.5});
+  // setup resp buttons
+  setupRespBtns();
+}
+
+function setupRespBtns(){
+  const responses={
+    rb1:{ text:'Mission Successful 😎❤️<br>Harsh.exe is now smiling uncontrollably.<br>Please call emergency services.', action:()=>{ bigConfetti(); burstFW(14,4000); spawnHearts(30); playHappy(); contConfetti(6000); } },
+    rb2:{ text:'Correct. But unfortunately, you\'re still my favorite problem 😂❤️<br>No refunds. No returns. You\'re stuck with this.', action:()=>{ spawnHearts(20); confetti({particleCount:150,spread:120,origin:{y:.5}}); playSuccess(); } },
+    rb3:{ text:'Of course you knew 😭😂<br>Nidhi always acts innocent but secretly knows everything.<br>Criminal mastermind level: 100.', action:()=>{ bigConfetti(); spawnHearts(25); burstFW(10,3000); playHappy(); } }
+  };
+  ['rb1','rb2','rb3'].forEach(id=>{
+    document.getElementById(id).addEventListener('click',()=>{
+      playClick(); shake();
+      const res=document.getElementById('respResult');
+      res.innerHTML=responses[id].text;
+      gsap.to(res,{opacity:1,duration:.5});
+      responses[id].action();
+      gsap.to('#footerCredit',{opacity:1,duration:.8,delay:.8});
+      gsap.to('#respWrap',{opacity:.4,duration:.3});
+    });
+  });
+}
+
+function launchBalloonsBatch(n){
+  const cols=[
+    'radial-gradient(circle at 35% 35%,#ff6eb4,#ff2d78)',
+    'radial-gradient(circle at 35% 35%,#ffd700,#ff8c00)',
+    'radial-gradient(circle at 35% 35%,#a855f7,#7b2fff)',
+    'radial-gradient(circle at 35% 35%,#60d4ff,#00d4ff)',
+  ];
+  for(let i=0;i<n;i++){
+    setTimeout(()=>{
+      const b=document.createElement('div');
+      b.style.cssText=`position:fixed;bottom:-80px;left:${5+Math.random()*90}%;width:${38+Math.random()*22}px;height:${48+Math.random()*22}px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:50% 50% 50% 50%/60% 60% 40% 40%;pointer-events:none;z-index:6;animation:balloonUp ${5+Math.random()*4}s ease-in-out forwards;`;
+      document.body.appendChild(b);
+      setTimeout(()=>b.remove(),9500);
+    },i*180);
+  }
+}
+const bStyle=document.createElement('style');
+bStyle.textContent='@keyframes balloonUp{0%{transform:translateY(0) rotate(-5deg);opacity:.9}50%{transform:translateY(-55vh) rotate(5deg);opacity:.9}100%{transform:translateY(-115vh) rotate(-5deg);opacity:0}}';
+document.head.appendChild(bStyle);
+
+// ============================================================
+//  RULER ANIMATION (S2)
+// ============================================================
+function initS2(){
+  const charEl=document.getElementById('charIndicator');
+  if(!charEl) return;
+  gsap.to(charEl,{y:-7,duration:.9,yoyo:true,repeat:-1,ease:'sine.inOut'});
+  // Arrow line animate
+  gsap.fromTo(charEl,{opacity:0,x:-10},{opacity:1,x:0,duration:.7,delay:.3});
+}
+
+// ============================================================
+//  MAIN LOOP
+// ============================================================
+window.addEventListener('resize',resizeAll);
+resizeAll();
+(function loop(){ drawStars(); drawFW(); requestAnimationFrame(loop); })();
+
+// ============================================================
+//  KEYBOARD ACCESSIBILITY
+// ============================================================
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&document.activeElement.tagName==='BUTTON') document.activeElement.click();
+});
+
+// ============================================================
+//  TOUCH: pass touch events to move NO button logic
+// ============================================================
+// (handled inside initS4 per arena)
+
+</script>
+</body>
+</html>
